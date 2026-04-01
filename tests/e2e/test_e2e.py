@@ -3,6 +3,11 @@
 import pytest  # Import the pytest framework for writing and running tests
 
 # The following decorators and functions define E2E tests for the FastAPI calculator application.
+def _wait_for_result(page):
+    page.wait_for_function(
+        "() => document.querySelector('#result')?.innerText.trim().length > 0",
+        timeout=5000,
+    )
 
 @pytest.mark.e2e
 def test_hello_world(page, fastapi_server):
@@ -39,7 +44,8 @@ def test_calculator_add(page, fastapi_server):
     page.fill('#b', '5')
     
     # Click the button that has the exact text "Add". This triggers the addition operation.
-    page.click('button:text("Add")')
+    page.get_by_role("button", name="Add").click()
+    _wait_for_result(page)
     
     # Use an assertion to check that the text within the result div (with id 'result') is exactly "Result: 15".
     # This verifies that the addition operation was performed correctly and the result is displayed as expected.
@@ -65,7 +71,8 @@ def test_calculator_divide_by_zero(page, fastapi_server):
     page.fill('#b', '0')
     
     # Click the button that has the exact text "Divide". This triggers the division operation.
-    page.click('button:text("Divide")')
+    page.get_by_role("button", name="Divide").click()
+    _wait_for_result(page)
     
     # Use an assertion to check that the text within the result div (with id 'result') is exactly
     # "Error: Cannot divide by zero!". This verifies that the application handles division by zero

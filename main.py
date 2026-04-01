@@ -61,7 +61,8 @@ async def read_root(request: Request):
     """
     Serve the index.html template.
     """
-    return templates.TemplateResponse("index.html", {"request": request})
+    # Starlette 1.x expects (request, template_name, context)
+    return templates.TemplateResponse(request, "index.html", {})
 
 @app.post("/add", response_model=OperationResponse, responses={400: {"model": ErrorResponse}})
 async def add_route(operation: OperationRequest):
